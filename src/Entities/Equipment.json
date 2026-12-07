@@ -1,0 +1,88 @@
+{
+  "name": "Equipment",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Equipment name"
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "tractor",
+        "harvester",
+        "plough",
+        "seeder",
+        "sprayer",
+        "irrigation",
+        "thresher",
+        "cultivator",
+        "other"
+      ],
+      "description": "Type of equipment"
+    },
+    "description": {
+      "type": "string",
+      "description": "Detailed description"
+    },
+    "rental_price_per_day": {
+      "type": "number",
+      "description": "Daily rental cost in currency"
+    },
+    "location": {
+      "type": "string",
+      "description": "Village/area where equipment is located"
+    },
+    "latitude": {
+      "type": "number",
+      "description": "Location latitude"
+    },
+    "longitude": {
+      "type": "number",
+      "description": "Location longitude"
+    },
+    "owner_id": {
+      "type": "string",
+      "description": "User ID of the equipment owner"
+    },
+    "owner_name": {
+      "type": "string",
+      "description": "Name of the owner"
+    },
+    "owner_contact": {
+      "type": "string",
+      "description": "Contact number"
+    },
+    "image_url": {
+      "type": "string",
+      "description": "Equipment photo"
+    },
+    "condition": {
+      "type": "string",
+      "enum": [
+        "excellent",
+        "good",
+        "fair"
+      ],
+      "description": "Equipment condition"
+    },
+    "specifications": {
+      "type": "string",
+      "description": "Technical specifications"
+    },
+    "available": {
+      "type": "boolean",
+      "default": true,
+      "description": "Currently available for rent"
+    }
+  },
+  "required": [
+    "name",
+    "category",
+    "rental_price_per_day",
+    "location",
+    "latitude",
+    "longitude",
+    "owner_id"
+  ]
+}

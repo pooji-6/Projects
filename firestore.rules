@@ -1,0 +1,70 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function hasRole(role) {
+      return signedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == role;
+    }
+
+    match /users/{userId} {
+      allow create: if signedIn()
+        && request.auth.uid == userId
+        && request.resource.data.keys().hasOnly(['name', 'email', 'role', 'createdAt'])
+        && request.resource.data.name is string
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.role in ['farmer', 'owner']
+        && request.resource.data.createdAt is timestamp;
+      allow read: if signedIn() && request.auth.uid == userId;
+      allow update, delete: if false;
+    }
+
+    match /equipment/{equipmentId} {
+      allow read: if true;
+      allow create: if hasRole('owner')
+        && request.resource.data.keys().hasOnly([
+          'name', 'category', 'location', 'price', 'owner', 'ownerEmail',
+          'ownerUid', 'condition', 'image', 'createdAt'
+        ])
+        && request.resource.data.name is string
+        && request.resource.data.category is string
+        && request.resource.data.location is string
+        && request.resource.data.price is number
+        && request.resource.data.price > 0
+        && request.resource.data.owner is string
+        && request.resource.data.ownerEmail == request.auth.token.email
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.condition is string
+        && request.resource.data.image is string
+        && request.resource.data.image.matches('https?://.*')
+        && request.resource.data.createdAt is timestamp;
+      allow update: if hasRole('owner')
+        && resource.data.ownerUid == request.auth.uid
+        && request.resource.data.ownerUid == request.auth.uid;
+      allow delete: if hasRole('owner') && resource.data.ownerUid == request.auth.uid;
+    }
+
+    match /bookings/{bookingId} {
+      allow read: if signedIn()
+        && (resource.data.farmerUid == request.auth.uid || resource.data.ownerUid == request.auth.uid);
+      allow create: if hasRole('farmer')
+        && request.resource.data.keys().hasOnly([
+          'equipmentId', 'equipment', 'owner', 'ownerUid', 'location',
+          'dates', 'total', 'status', 'farmerUid', 'createdAt'
+        ])
+        && request.resource.data.farmerUid == request.auth.uid
+        && request.resource.data.status == 'Pending'
+        && request.resource.data.createdAt is timestamp
+        && exists(/databases/$(database)/documents/equipment/$(request.resource.data.equipmentId))
+        && get(/databases/$(database)/documents/equipment/$(request.resource.data.equipmentId)).data.ownerUid
+          == request.resource.data.ownerUid
+        && get(/databases/$(database)/documents/equipment/$(request.resource.data.equipmentId)).data.price
+          == request.resource.data.total;
+      allow update, delete: if false;
+    }
+  }
+}

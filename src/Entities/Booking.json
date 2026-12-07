@@ -1,0 +1,67 @@
+{
+  "name": "Booking",
+  "type": "object",
+  "properties": {
+    "equipment_id": {
+      "type": "string",
+      "description": "ID of rented equipment"
+    },
+    "equipment_name": {
+      "type": "string",
+      "description": "Name of equipment"
+    },
+    "farmer_id": {
+      "type": "string",
+      "description": "User ID of farmer"
+    },
+    "farmer_name": {
+      "type": "string",
+      "description": "Farmer name"
+    },
+    "farmer_contact": {
+      "type": "string",
+      "description": "Farmer contact"
+    },
+    "owner_id": {
+      "type": "string",
+      "description": "Equipment owner ID"
+    },
+    "start_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Rental start date"
+    },
+    "end_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Rental end date"
+    },
+    "total_cost": {
+      "type": "number",
+      "description": "Total rental cost"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "confirmed",
+        "active",
+        "completed",
+        "cancelled"
+      ],
+      "default": "pending",
+      "description": "Booking status"
+    },
+    "purpose": {
+      "type": "string",
+      "description": "Purpose/crop for which equipment is needed"
+    }
+  },
+  "required": [
+    "equipment_id",
+    "farmer_id",
+    "start_date",
+    "end_date",
+    "total_cost"
+  ]
+}
